@@ -1,3 +1,4 @@
+load("@bazel_gazelle//:deps.bzl", "gazelle_dependencies")
 load(
     "@io_bazel_rules_go//go:deps.bzl",
     "go_register_toolchains",
@@ -35,12 +36,12 @@ def setup_go():
 _go_for_rules_go = """
     with (import <nixpkgs> {});
     let
-      go_for_bazel = {stdenv, go}:
+      go_for_bazel = {stdenv, go_1_19}:
         stdenv.mkDerivation rec {
             name = "go_for_bazel";
-            version = go.version;
+            version = go_1_19.version;
 
-            buildInputs = [ go ];
+            buildInputs = [ go_1_19 ];
 
             phases = [ "installPhase" ];
 
@@ -48,7 +49,7 @@ _go_for_rules_go = """
               runHook preInstall
               GOROOT=$out/share/go
               mkdir -p $GOROOT
-              cp -a ${go}/share/go/* $GOROOT
+              cp -a ${go_1_19}/share/go/* $GOROOT
               touch "$GOROOT/GOROOT"
               runHook postInstall
             '';
