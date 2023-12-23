@@ -46,7 +46,7 @@ in
   mkShell {
     buildInputs = [
       # General-purpose tooling
-      bazel
+      bazel_5
       docker
       git
       go
