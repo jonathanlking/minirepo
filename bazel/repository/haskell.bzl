@@ -200,13 +200,14 @@ def setup_build_time_dependencies():
 
 def setup_system_c_dependencies():
     # PostgreSQL
+    # ##########
     #
-    # PostgreSQL exposes a lot of libraries; we only want `libpq`. We thus make
-    # use of the explicit `libs` attribute of `nixpkgs_cc_library_package` to
-    # filter out the rest. If we don't do this, we end up with lots of linking
-    # errors when Bazel generates link-time arguments referencing these
-    # libraries but they haven't been copied to the workspace since the Haskell
-    # libraries don't actually use them.
+    # PostgreSQL exposes a lot of libraries; we only want `libpq`, `libpgcommon`
+    # and `libpgport`. We thus make use of the explicit `libs` attribute of
+    # `nixpkgs_cc_library_package` to filter out the rest. If we don't do this,
+    # we end up with lots of linking errors when Bazel generates link-time
+    # arguments referencing these libraries but they haven't been copied to the
+    # workspace since the Haskell libraries don't actually use them.
     nixpkgs_cc_library_package(
         name = "haskell_nixpkgs_postgresql",
         repository = "@haskell_nixpkgs",
@@ -215,9 +216,13 @@ def setup_system_c_dependencies():
         ],
         extra_outputs = ["lib"],
         libs = [
-            "lib/libpq.so*",
+            "lib/libpq.so*",  
             "lib/libpq.dylib",
             "lib/libpq.a",
+            "lib/libpgcommon.so*",
+            "lib/libpgcommon.a",
+            "lib/libpgport.so*",
+            "lib/libpgport.a",
         ],
         cc_library = dict(
             name = "c_lib",
