@@ -94,6 +94,11 @@ let
         gssSupport = false;
       };
 
+      # This removes unnecessary libraries (and library dependencies), leaving
+      # only the static binary, which massively reduces the size of the output.
+      haskell-language-server =
+        superSH.haskell-language-server.override { dynamic = false; };
+
     });
   };
 
