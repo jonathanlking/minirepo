@@ -42,7 +42,7 @@ def setup_haskell():
 
     # Pull GHC from the Haskell Nixpkgs pin, which provides version 8.6.5.
     haskell_register_ghc_nixpkgs(
-        version = "8.6.5",
+        version = "9.4.8",
         repository = "@haskell_nixpkgs",
         attribute_path = "staticHaskell.ghc",
 
