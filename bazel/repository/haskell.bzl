@@ -114,6 +114,17 @@ def setup_haskell():
             "@haskell_nixpkgs_happy//:bin/happy",
         ],
 
+        components = {
+            "attoparsec": [
+                "lib",
+                "lib:attoparsec-internal",
+            ],
+        },
+
+        components_dependencies = {
+            "attoparsec": """{"lib:attoparsec": ["lib:attoparsec-internal"]}""",
+        },
+
         # The `extra_deps` attribute allows us to wire up Haskell packages to
         # system/C-level libraries and dependencies that (in our case) are
         # provided by Nixpkgs and defined in `setup_system_c_dependencies`. The
