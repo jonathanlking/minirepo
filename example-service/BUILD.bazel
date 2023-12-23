@@ -74,8 +74,9 @@ haskell_library(
 # //example-service/impl@repl`) but the explicit `haskell_repl` rule can be
 # useful for targeting multiple things or, in this case, testing that the whole
 # shebang works nicely together. Moreover, this is the target we use to get
-# `ghcide` up and running against the whole codebase (which, granted, is tiny
-# here). See `.hie-bios` in the repository root for more information on this.
+# `haskell-language-server` up and running against the whole codebase (which,
+# granted, is tiny here). See `.hie-bios` in the repository root for more
+# information on this.
 haskell_repl(
     name = "impl-ifc-repl",
     experimental_from_source = [

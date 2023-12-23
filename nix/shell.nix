@@ -1,9 +1,9 @@
 # This file pulls together the `tooling` Nixpkgs pin and some specific parts of
 # the language toolchain pings (e.g. `haskell`) to produce a `nix-shell` that is
-# useful for development (e.g. that has `bazel`, `docker`, `psql`, `ghcide`,
-# etc.). This can either be used with `nix-shell` explicitly or implicitly
-# through `direnv` (for which there is also a configuration file in this
-# repository).
+# useful for development (e.g. that has `bazel`, `docker`, `psql`,
+# `haskell-language-server`, etc.). This can either be used with `nix-shell`
+# explicitly or implicitly through `direnv` (for which there is also a
+# configuration file in this repository).
 
 { pkgs ? import ./tooling {} }:
 
@@ -56,6 +56,7 @@ in
 
       # Language-specific tooling (separate pins)
       haskellTooling.staticHaskell.ghc
+      haskellTooling.staticHaskell.haskell-language-server
     ];
 
     # SSL certificates hygiene so that commands like `git` and `nix` work inside

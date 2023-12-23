@@ -42,7 +42,8 @@ template supports the following:
   test cases (e.g. REPLs, Docker images, Haddock documentation, etc.).
 
 * `hie.yaml` and `.hie-bios` are files that use the aforementioned Bazel rules
-  to configure GHCIDE to work with the Haskell projects in this repository.
+  to configure haskell-language-server to work with the Haskell projects in this
+  repository.
 
 ## Cookbook
 
@@ -215,14 +216,7 @@ INFO: 2 processes: 2 linux-sandbox.
 INFO: Build completed successfully, 3 total actions
 ```
 
-* Booting up GHCIDE directly for local development (check out `hie.yaml` and
-  `.hie-bios`)
-
-```bash
-$ ghcide
-```
-
-* Booting up an editor or IDE that will start GHCIDE automatically (e.g. VSCode)
+* Booting up an editor or IDE that will start haskell-language-server automatically (e.g. VSCode)
 
 ```bash
 $ code .
