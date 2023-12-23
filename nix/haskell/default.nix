@@ -14,14 +14,14 @@ let
   # Nixpkgs pin, we should get packages which a. work more often than not and b.
   # are more frequently cached by standard Nixpkgs infrastructure.
   baseNixpkgs = builtins.fetchTarball {
-    name = "nixos-unstable-2020-06-22";
+    name = "nixos-23-11";
 
     # Update the "name" attribute if/when you change this
-    url = https://github.com/NixOS/nixpkgs/archive/dca182df882db483cea5bb0115fea82304157ba1.tar.gz;
+    url = https://github.com/NixOS/nixpkgs/archive/057f9aecfb71c4437d2b27d3323df7f93c010b7e.tar.gz;
 
     # You can obtain an appropriate hash using
     # `nix-prefetch-url --unpack <url>`.
-    sha256 = "0193bpsg1ssr93ihndyv7shz6ivsm8cvaxxl72mc7vfb8d1bwx55";
+    sha256 = "1ndiv385w1qyb3b18vw13991fzb9wg4cl21wglk89grsfsnra41k";
   };
 
   # `static-haskell-nix` is a repository maintained by @nh2 that documents and
@@ -30,17 +30,24 @@ let
   # generally only after the GHC derivation from that repository (since Bazel
   # will be building the rest), but we need it nonetheless (thanks, @nh2!). So
   # we pin a version here that exposes the GHC version we are interested in.
-  staticHaskellNixpkgs = builtins.fetchTarball
-    https://github.com/nh2/static-haskell-nix/archive/dbce18f4808d27f6a51ce31585078b49c86bd2b5.tar.gz;
+  staticHaskellNixpkgs = builtins.fetchTarball {
+    url = https://github.com/nh2/static-haskell-nix/archive/514540c765ec773e434e9790e3c3d70e07d48258.tar.gz;
+    sha256 = "0lxkjrwps6y23x7c783l41hd60l9lbibx97cnvyhb6czqd4c48ca";
+  };
 
   # The `static-haskell-nix` repository contains several entry points for e.g.
   # setting up a project in which Nix is used solely as the build/package
-  # management tool. We are only interested in the set of packages that underpin
-  # these entry points, which are exposed in the `survey` directory's
-  # `approachPkgs` property.
-  staticHaskellPkgs = (
-    import (staticHaskellNixpkgs + "/survey/default.nix") {}
-  ).approachPkgs;
+  # management tool.
+  staticHaskellPkgs =
+    let
+      p = import (staticHaskellNixpkgs + "/survey/default.nix") {
+        compiler = "ghc948";
+        useArchiveFilesForTemplateHaskell = true; # use `.a` files when evaluating TH, instead of `.so` files
+        defaultCabalPackageVersionComingWithGhc = "Cabal_3_8_1_0";
+        normalPkgs = import baseNixpkgs { overlays = [ ]; };
+      };
+    in
+      p.pkgs;
 
   # With all the pins and imports done, it's time to build our overlay, in which
   # we are interested in:
@@ -60,40 +67,12 @@ let
   # (e.g. GHC, etc.) themselves.
   overlay = self: super: {
     staticHaskell = staticHaskellPkgs.extend (selfSH: superSH: {
-      # We start with GHC, the compiler and arguably the most important bit. The
-      # GHC in `static-haskell-nix` is a good base (it uses Musl via
-      # `pkgsMusl` and so has a C library layer designed for static linking) but
-      # is not quite perfect. Specifically, we make the following tweaks:
-      #
-      # * (pic-dynamic) At present, upstream Nixpkgs passes `-fPIC` when
-      #   `enableRelocatableStaticLibs` is activated but this is actually not
-      #   sufficient for GHC to generate 100% relocatable static library code.
-      #   We must also pass `-fexternal-dynamic-refs`, lest GHC generate
-      #   `R_X86_64_PC32` relocations which break things. We pass these flags
-      #   both when building core GHC libraries (e.g. `base`, `containers`;
-      #   through `GhcLibHcOpts`) and when building the GHC runtime system (RTS;
-      #   through `GhcRtsHcOpts`). See the `preConfigure` phase for more
-      #   information.
-      ghc = (superSH.ghc.override {
-        # See (pic-dynamic)
-        enableRelocatedStaticLibs = true;
-        enableShared = false;
-      }).overrideAttrs (oldAttrs: {
-        preConfigure = ''
-          # See (pic-dynamic)
-          ${oldAttrs.preConfigure or ""}
-          echo "GhcLibHcOpts += -fPIC -fexternal-dynamic-refs" >> mk/build.mk
-          echo "GhcRtsHcOpts += -fPIC -fexternal-dynamic-refs" >> mk/build.mk
-        '';
-      });
-
       # A custom derivation that contains both static and dynamic libraries.
       # Note that setting `static = false` isn't sufficient as the derivation at
       # https://github.com/NixOS/nixpkgs/blob/master/pkgs/development/libraries/openssl/default.nix
       # will remove `.a` files in this case. Consequently we build with
       # `static = false` and then explicitly copy the static libraries _back in_
       # from the existing derivation (which sets `static = true`).
-      #
       openssl_both =
         (superSH.openssl.overrideAttrs (old: {
           postInstall = ''
@@ -104,6 +83,21 @@ let
         })).override {
           static = false;
         };
+
+      # Ignore failing collate.icu.utf8 and foreign regression tests.
+      # This approach is copied from PostgREST, see https://github.com/PostgREST/postgrest/pull/2002/files#diff-72929db01d3c689277a1e7777b5df1dbbb20c5de41d1502ff8ac6b443a4e74c6R45
+      postgresql = (superSH.postgresql_14.overrideAttrs (old: { dontDisableStatic = true; doCheck = false; })).override {
+        # We need libpq, which does not need systemd, and systemd doesn't currently build with musl.
+        enableSystemd = false;
+        # Kerberos is problematic on static:
+        #     configure: error: could not find function 'gss_init_sec_context' required for GSSAPI
+        gssSupport = false;
+      };
+
+      # This removes unnecessary libraries (and library dependencies), leaving
+      # only the static binary, which massively reduces the size of the output.
+      haskell-language-server =
+        superSH.haskell-language-server.override { dynamic = false; };
 
     });
   };
