@@ -25,7 +25,7 @@ in
 
       # Language-specific tooling (separate pins)
       haskellTooling.staticHaskell.ghc
-      haskellTooling.staticHaskell.haskell-language-server
+      # haskellTooling.staticHaskell.haskell-language-server
     ];
 
     # SSL certificates hygiene so that commands like `git` and `nix` work inside
