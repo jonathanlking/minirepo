@@ -56,7 +56,7 @@ def setup_haskell():
         fully_static_link = True,
 
         # Global compiler flags (here as an example).
-        compiler_flags = [
+        ghcopts = [
             "-Wall",
         ],
     )

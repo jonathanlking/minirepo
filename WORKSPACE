@@ -24,6 +24,16 @@ load("@//bazel/repository:dependencies.bzl", "workspace_dependencies")
 
 workspace_dependencies()
 
+# Import external repositories that `rules_nixpkgs` needs to work properly.
+load("@io_tweag_rules_nixpkgs//nixpkgs:repositories.bzl", "rules_nixpkgs_dependencies")
+
+rules_nixpkgs_dependencies()
+
+# Import external repositories that `rules_haskell` needs to work properly.
+load("@rules_haskell//haskell:repositories.bzl", "rules_haskell_dependencies")
+
+rules_haskell_dependencies()
+
 load("@//bazel/repository:haskell.bzl", "setup_haskell")
 load("@//bazel/repository:nixpkgs.bzl", "setup_nixpkgs")
 load("@//bazel/repository:posix.bzl", "setup_posix")
