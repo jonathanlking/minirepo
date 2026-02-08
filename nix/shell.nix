@@ -8,42 +8,11 @@
 { pkgs ? import ./tooling {} }:
 
 with pkgs;
-with darwin.apple_sdk.frameworks;
 
 let
   haskellTooling = import ./haskell {};
-
-  # XXX On Darwin, work around https://github.com/NixOS/nixpkgs/issues/42059.
-  # See also https://github.com/NixOS/nixpkgs/pull/41589.
-  #
-  # This is something that makes it into most of my Haskell/Nix repositories,
-  # but is not yet super useful here since static binaries/`pkgMusl` (which e.g.
-  # our Haskell toolchain depends on) only works on Linux at present. That said,
-  # it is likely possible to set up a Darwin Haskell toolchain that is entirely
-  # dynamic for those who want a local development experience on macOS/Darwin.
-  cc = stdenv.mkDerivation {
-    name = "cc-wrapper-bazel";
-    buildInputs = [ stdenv.cc makeWrapper ];
-    phases = [ "fixupPhase" ];
-    postFixup = ''
-      mkdir -p $out/bin
-      makeWrapper ${stdenv.cc}/bin/clang $out/bin/clang \
-        --add-flags "-isystem ${llvmPackages.libcxx}/include \
-                    -F${CoreFoundation}/Library/Frameworks \
-                    -F${CoreServices}/Library/Frameworks \
-                    -F${Security}/Library/Frameworks \
-                    -F${Foundation}/Library/Frameworks \
-                    -L${libcxx}/lib \
-                    -L${darwin.libobjc}/lib"
-    '';
-  };
-
-  mkShell = pkgs.mkShell.override {
-    stdenv = if stdenv.isDarwin then overrideCC stdenv cc else stdenv;
-  };
-
 in
-  mkShell {
+  pkgs.mkShell {
     buildInputs = [
       # General-purpose tooling
       bazel_6
