@@ -74,7 +74,7 @@ def setup_haskell():
     # formats).
     stack_snapshot(
         name = "stackage",
-        snapshot = "lts-21.25",
+        snapshot = "lts-23.28",
 
         # The `stack` binary is the one we defined in
         # `setup_build_time_dependencies` and is pinned by virtue of coming from

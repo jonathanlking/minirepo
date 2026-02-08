@@ -31,8 +31,8 @@ let
   # will be building the rest), but we need it nonetheless (thanks, @nh2!). So
   # we pin a version here that exposes the GHC version we are interested in.
   staticHaskellNixpkgs = builtins.fetchTarball {
-    url = https://github.com/nh2/static-haskell-nix/archive/514540c765ec773e434e9790e3c3d70e07d48258.tar.gz;
-    sha256 = "0lxkjrwps6y23x7c783l41hd60l9lbibx97cnvyhb6czqd4c48ca";
+    url = https://github.com/nh2/static-haskell-nix/archive/99770fabb62c55a93d81eaaa161de159b678324e.tar.gz;
+    sha256 = "0q5cc4my6i7j87b66av9yfim44nlhx16wk6y2yrnkl5lrln0ln1v";
   };
 
   # The `static-haskell-nix` repository contains several entry points for e.g.
@@ -41,9 +41,8 @@ let
   staticHaskellPkgs =
     let
       p = import (staticHaskellNixpkgs + "/survey/default.nix") {
-        compiler = "ghc948";
+        compiler = "ghc984";
         useArchiveFilesForTemplateHaskell = true; # use `.a` files when evaluating TH, instead of `.so` files
-        defaultCabalPackageVersionComingWithGhc = "Cabal_3_8_1_0";
         normalPkgs = import baseNixpkgs { overlays = [ ]; };
       };
     in
@@ -97,7 +96,13 @@ let
       # This removes unnecessary libraries (and library dependencies), leaving
       # only the static binary, which massively reduces the size of the output.
       haskell-language-server =
-        superSH.haskell-language-server.override { dynamic = false; };
+        superSH.haskell-language-server.override {
+          dynamic = false;
+          haskell = superSH.haskell;
+          haskellPackages = superSH.haskellPackages;
+          supportedGhcVersions = [ "98" ];
+          supportedFormatters = [ "ormolu" ];
+        };
 
     });
   };
