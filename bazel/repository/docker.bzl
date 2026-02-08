@@ -1,4 +1,7 @@
-load("@io_bazel_rules_docker//repositories:deps.bzl", container_deps = "deps")
+load("@rules_oci//oci:repositories.bzl", "LATEST_CRANE_VERSION", "oci_register_toolchains")
 
 def setup_docker():
-   container_deps()
+   oci_register_toolchains(
+       name = "oci",
+       crane_version = LATEST_CRANE_VERSION,
+   )

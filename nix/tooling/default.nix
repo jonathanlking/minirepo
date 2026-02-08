@@ -8,14 +8,21 @@
 let
   # The version of Nixpkgs we will pin for our tooling.
   baseNixpkgs = builtins.fetchTarball {
-    name = "nixos-23-11";
+    name = "nixos-25-11";
 
     # Update the "name" attribute if/when you change this
-    url = https://github.com/NixOS/nixpkgs/archive/057f9aecfb71c4437d2b27d3323df7f93c010b7e.tar.gz;
+    url = https://github.com/NixOS/nixpkgs/archive/e576e3c9cf9bad747afcddd9e34f51d18c855b4e.tar.gz;
 
     # You can obtain an appropriate hash using
     # `nix-prefetch-url --unpack <url>`.
-    sha256 = "1ndiv385w1qyb3b18vw13991fzb9wg4cl21wglk89grsfsnra41k";
+    sha256 = "17gb6yrxw0c2g3h7kvgkbn8w0jr7zj5ry9m0z6z3vkzfdws6lldn";
+  };
+
+  # Required for Bazel 6
+  nixos-25-05 = builtins.fetchTarball {
+    name = "nixos-25-05";
+    url = https://github.com/NixOS/nixpkgs/archive/11cb3517b3af6af300dd6c055aeda73c9bf52c48.tar.gz;
+    sha256 = "1915r28xc4znrh2vf4rrjnxldw2imysz819gzhk9qlrkqanmfsxd";
   };
 
   # If you need a different version or a custom build of a tool, or perhaps a
@@ -23,6 +30,8 @@ let
   # the package set. This repository doesn't include any examples of such tools
   # but you might find the pattern useful.
   overlay = self: super: {
+    # We replace bazel 6 with the version from 25.05
+    bazel_6 = (import nixos-25-05 {}).bazel_6;
   };
 
 in

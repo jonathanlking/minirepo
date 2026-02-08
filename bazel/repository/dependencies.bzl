@@ -1,4 +1,3 @@
-load("@bazel_tools//tools/build_defs/repo:git.bzl", "git_repository")
 load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 
 def workspace_dependencies():
@@ -20,9 +19,9 @@ def workspace_dependencies():
 
     http_archive(
         name = "io_tweag_rules_nixpkgs",
-        sha256 = "7aee35c95251c1751e765f7da09c3bb096d41e6d6dca3c72544781a5573be4aa",
-        strip_prefix = "rules_nixpkgs-0.8.0",
-        urls = ["https://github.com/tweag/rules_nixpkgs/archive/v0.8.0.tar.gz"],
+        sha256 = "2a555348d7f8593fca2bf3fc6ce53c5d62929de81b6c292e23f16c557c0ae45a",
+        strip_prefix = "rules_nixpkgs-0.11.1",
+        urls = ["https://github.com/tweag/rules_nixpkgs/releases/download/v0.11.1/rules_nixpkgs-0.11.1.tar.gz"],
     )
 
     http_archive(
@@ -41,31 +40,14 @@ def workspace_dependencies():
 
     http_archive(
         name = "rules_haskell",
-        sha256 = "2a07b55c30e526c07138c717b0343a07649e27008a873f2508ffab3074f3d4f3",
-        strip_prefix = "rules_haskell-0.16",
-        url = "https://github.com/tweag/rules_haskell/archive/refs/tags/v0.16.tar.gz",
+        sha256 = "27cf0e76b57c3fa9567f59d5c73c1ca7371030aa21a1a91dcded0add2173c335",
+        strip_prefix = "rules_haskell-0.19",
+        url = "https://github.com/tweag/rules_haskell/archive/refs/tags/v0.19.tar.gz",
     )
 
     http_archive(
-        name = "io_bazel_rules_go",
-        sha256 = "91585017debb61982f7054c9688857a2ad1fd823fc3f9cb05048b0025c47d023",
-        urls = [
-            "https://mirror.bazel.build/github.com/bazelbuild/rules_go/releases/download/v0.42.0/rules_go-v0.42.0.zip",
-            "https://github.com/bazelbuild/rules_go/releases/download/v0.42.0/rules_go-v0.42.0.zip",
-        ],
-    )
-
-    http_archive(
-        name = "bazel_gazelle",
-        sha256 = "d3fa66a39028e97d76f9e2db8f1b0c11c099e8e01bf363a923074784e451f809",
-        urls = [
-            "https://mirror.bazel.build/github.com/bazelbuild/bazel-gazelle/releases/download/v0.33.0/bazel-gazelle-v0.33.0.tar.gz",
-            "https://github.com/bazelbuild/bazel-gazelle/releases/download/v0.33.0/bazel-gazelle-v0.33.0.tar.gz",
-        ],
-    )
-
-    http_archive(
-        name = "io_bazel_rules_docker",
-        sha256 = "b1e80761a8a8243d03ebca8845e9cc1ba6c82ce7c5179ce2b295cd36f7e394bf",
-        urls = ["https://github.com/bazelbuild/rules_docker/releases/download/v0.25.0/rules_docker-v0.25.0.tar.gz"],
+        name = "rules_oci",
+        sha256 = "4a276e9566c03491649eef63f27c2816cc222f41ccdebd97d2c5159e84917c3b",
+        strip_prefix = "rules_oci-1.7.4",
+        url = "https://github.com/bazel-contrib/rules_oci/releases/download/v1.7.4/rules_oci-v1.7.4.tar.gz",
     )
