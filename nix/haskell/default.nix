@@ -83,16 +83,6 @@ let
           static = false;
         };
 
-      # Ignore failing collate.icu.utf8 and foreign regression tests.
-      # This approach is copied from PostgREST, see https://github.com/PostgREST/postgrest/pull/2002/files#diff-72929db01d3c689277a1e7777b5df1dbbb20c5de41d1502ff8ac6b443a4e74c6R45
-      postgresql = (superSH.postgresql_14.overrideAttrs (old: { dontDisableStatic = true; doCheck = false; })).override {
-        # We need libpq, which does not need systemd, and systemd doesn't currently build with musl.
-        enableSystemd = false;
-        # Kerberos is problematic on static:
-        #     configure: error: could not find function 'gss_init_sec_context' required for GSSAPI
-        gssSupport = false;
-      };
-
       # This removes unnecessary libraries (and library dependencies), leaving
       # only the static binary, which massively reduces the size of the output.
       haskell-language-server =

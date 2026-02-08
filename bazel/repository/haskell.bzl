@@ -36,13 +36,16 @@ def setup_haskell():
           with import <nixpkgs> { config = {}; overlays = []; }; buildEnv {
             name = "bazel-cc-toolchain";
             paths = [ staticHaskell.stdenv.cc staticHaskell.binutils ];
+            passthru = {
+              inherit (staticHaskell.stdenv.cc) isClang targetPrefix name;
+            };
           }
         """,
     )
 
     # Pull GHC from the Haskell Nixpkgs pin, which provides version 8.6.5.
     haskell_register_ghc_nixpkgs(
-        version = "9.4.8",
+        version = "9.8.4",
         repository = "@haskell_nixpkgs",
         attribute_path = "staticHaskell.ghc",
 
