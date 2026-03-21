@@ -223,9 +223,10 @@ def setup_system_c_dependencies():
         repository = "@haskell_nixpkgs",
         attribute_paths = [
             "staticHaskell.postgresql",
+            "staticHaskell.postgresql.dev",
             "staticHaskell.postgresql.pg_config",
         ],
-        extra_outputs = ["dev"],
+        extra_outputs = ["dev", "out"],
         libs = [
             "lib/libpq.a",
             "lib/libpgcommon.a",
