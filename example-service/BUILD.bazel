@@ -8,6 +8,12 @@ load(
 load("@rules_pkg//:pkg.bzl", "pkg_tar")
 load("@rules_oci//oci:defs.bzl", "oci_image")
 
+OCI_ARCH = select({
+    "@platforms//cpu:x86_64": "amd64",
+    "@platforms//cpu:aarch64": "arm64",
+    "//conditions:default": "amd64",
+})
+
 # Builds a fully-statically-linked Haskell binary using Bazel and rules_haskell.
 # Note the `-optl-static` compiler flag -- this is important. Without it you'll
 # get a "mostly-statically-linked" binary, in which all the Haskell bits are
@@ -58,6 +64,8 @@ pkg_tar(
 oci_image(
     name = "impl_image",
     base = None, # scratch-style (no base)
+    os = "linux",
+    architecture = OCI_ARCH,
     tars = [":impl_layer"],
     entrypoint = ["/impl"],
 )
