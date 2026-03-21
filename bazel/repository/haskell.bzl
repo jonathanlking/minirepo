@@ -128,6 +128,16 @@ def setup_haskell():
             "attoparsec": """{"lib:attoparsec": ["lib:attoparsec-internal"]}""",
         },
 
+        # The `flags` attribute specifies Cabal flags that should be passed to
+        # specific packages. We typically use this to disable `pkg-config`
+        # support .
+        flags = {
+            "digest": ["-pkg-config"],
+            "lzma": ["-pkgconfig"],
+            "regex-pcre": ["-pkg-config"],
+            "zlib": ["-pkg-config"],
+        },
+
         # The `extra_deps` attribute allows us to wire up Haskell packages to
         # system/C-level libraries and dependencies that (in our case) are
         # provided by Nixpkgs and defined in `setup_system_c_dependencies`. The
