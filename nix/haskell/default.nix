@@ -31,8 +31,8 @@ let
   # will be building the rest), but we need it nonetheless (thanks, @nh2!). So
   # we pin a version here that exposes the GHC version we are interested in.
   staticHaskellNixpkgs = builtins.fetchTarball {
-    url = https://github.com/nh2/static-haskell-nix/archive/99770fabb62c55a93d81eaaa161de159b678324e.tar.gz;
-    sha256 = "0q5cc4my6i7j87b66av9yfim44nlhx16wk6y2yrnkl5lrln0ln1v";
+    url = https://github.com/nh2/static-haskell-nix/archive/8a864cbac8f60096d1e8414e411c4d68f7c34dff.tar.gz;
+    sha256 = "09gq41qr47qn3692nkvpdw56nn2cfn6587gznavkj3yri8azirck";
   };
 
   # The `static-haskell-nix` repository contains several entry points for e.g.
